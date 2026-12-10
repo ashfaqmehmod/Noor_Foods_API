@@ -1,116 +1,102 @@
-from fastapi import FastAPI, Depends, HTTPException
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
+from crud import ConflictError, NotFoundError, ValidationBusinessError
 from database import get_db
-from schemas import ProductCreate, ProductUpdate, ProductPatch, ProductResponse
-from crud import (
-    create_product,
-    get_products,
-    get_product,
-    update_product,
-    patch_product,
-    delete_product
+from routers import categories, dashboard, orders, products
+
+load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+raw_origins = os.getenv(
+    "CORS_ORIGINS",
+    "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:8000,http://localhost:8000",
 )
-from queries import get_products_with_category_eagerly
-from schemas import ProductWithCategoryResponse
-from models import Product
-app = FastAPI(title="Noor Foods API")
+allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
-
-@app.get("/")
-def home():
-    return {"message": "Noor Foods API is running"}
-
-
-@app.post("/products", response_model=ProductResponse, status_code=201)
-def add_product(product: ProductCreate, db: Session = Depends(get_db)):
-    return create_product(db, product)
-
-
-@app.get("/products", response_model=list[ProductResponse])
-def list_products(db: Session = Depends(get_db)):
-    return get_products(db)
-
-
-@app.get("/products/{product_id}", response_model=ProductResponse)
-def product_details(product_id: int, db: Session = Depends(get_db)):
-    product = get_product(db, product_id)
-
-    if product is None:
-        raise HTTPException(status_code=404, detail="Product not found")
-
-    return product
-
-
-@app.put("/products/{product_id}", response_model=ProductResponse)
-def replace_product(
-    product_id: int,
-    data: ProductUpdate,
-    db: Session = Depends(get_db)
-):
-    product = update_product(db, product_id, data)
-
-    if product is None:
-        raise HTTPException(status_code=404, detail="Product not found")
-
-    return product
-
-
-@app.patch("/products/{product_id}", response_model=ProductResponse)
-def edit_product(
-    product_id: int,
-    data: ProductPatch,
-    db: Session = Depends(get_db)
-):
-    product = patch_product(db, product_id, data)
-
-    if product is None:
-        raise HTTPException(status_code=404, detail="Product not found")
-
-    return product
-
-
-@app.delete("/products/{product_id}", status_code=204)
-def remove_product(product_id: int, db: Session = Depends(get_db)):
-    deleted = delete_product(db, product_id)
-
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Product not found")
-
-    return None
-
-@app.get(
-    "/products/with-categories",
-    response_model=list[ProductWithCategoryResponse]
+app = FastAPI(
+    title="Noor Foods API",
+    description="Inventory and Order Management API for Noor Foods.",
+    version="1.0.0",
 )
-def products_with_categories(db: Session = Depends(get_db)):
 
-    products = get_products_with_category_eagerly(db)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=allowed_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
-    return [
-        {
-            "id": product.id,
-            "name": product.name,
-            "price": product.price,
-            "in_stock": product.in_stock,
-            "category_name": (
-                product.category.name if product.category else None
-            )
-        }
-        for product in products
-    ]
 
-@app.get("/products/paginated")
-def get_paginated_products(
-    skip: int = 0,
-    limit: int = 10,
-    db: Session = Depends(get_db)
+@app.exception_handler(NotFoundError)
+async def not_found_handler(_request: Request, exc: NotFoundError):
+    return JSONResponse(status_code=404, content={"detail": str(exc)})
+
+
+@app.exception_handler(ConflictError)
+async def conflict_handler(_request: Request, exc: ConflictError):
+    return JSONResponse(status_code=409, content={"detail": str(exc)})
+
+
+@app.exception_handler(ValidationBusinessError)
+async def business_validation_handler(
+    _request: Request, exc: ValidationBusinessError
 ):
-    products = (
-        db.query(Product)
-        .offset(skip)
-        .limit(limit)
-        .all()
+    return JSONResponse(status_code=400, content={"detail": str(exc)})
+
+
+@app.exception_handler(IntegrityError)
+async def integrity_error_handler(_request: Request, _exc: IntegrityError):
+    return JSONResponse(
+        status_code=409,
+        content={"detail": "Database constraint violation. Check related records or duplicate values."},
     )
 
-    return products
+
+@app.exception_handler(SQLAlchemyError)
+async def sqlalchemy_error_handler(_request: Request, _exc: SQLAlchemyError):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "A database error occurred while processing your request."},
+    )
+
+
+app.include_router(categories.router)
+app.include_router(products.router)
+app.include_router(orders.router)
+app.include_router(dashboard.router)
+
+
+@app.get("/", tags=["Health"])
+def home():
+    return {
+        "message": "Noor Foods API is running",
+        "docs": "/docs",
+        "app": "/app/index.html",
+    }
+
+
+@app.get("/api/health", tags=["Health"])
+def health_check(db: Session = Depends(get_db)):
+    db.execute(text("SELECT 1"))
+    return {"status": "healthy", "database": "connected"}
+
+
+if FRONTEND_DIR.exists():
+    app.mount(
+        "/app",
+        StaticFiles(directory=str(FRONTEND_DIR), html=True),
+        name="frontend",
+    )

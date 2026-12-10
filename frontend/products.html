@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Products — Noor Foods Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="index.html" class="brand">
+                    <span class="brand-mark">NF</span>
+                    <span>
+                        <span class="brand-title">Noor Foods</span><br>
+                        <span class="brand-subtitle">Inventory &amp; Orders</span>
+                    </span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Management</div>
+                <a href="index.html" class="nav-link">
+                    <span class="nav-icon">&#9638;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-link active">
+                    <span class="nav-icon">&#128230;</span>
+                    <span>Products</span>
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <span class="nav-icon">&#127991;</span>
+                    <span>Categories</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="nav-icon">&#128203;</span>
+                    <span>Orders</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>Noor Foods Operations</div>
+                <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">API Swagger Docs &rarr;</a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation">&#9776;</button>
+                    <div>
+                        <h1 class="page-heading">Products</h1>
+                        <p class="page-subheading">Manage food items, pricing, categories, and stock levels</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <span class="api-status-pill" id="apiStatusPill">
+                        <span class="api-status-dot"></span>
+                        <span class="api-status-text" id="apiStatusText">Checking API...</span>
+                    </span>
+                    <button type="button" class="btn btn-primary" id="addProductBtn">+ Add Product</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div id="productsError"></div>
+
+                <section class="toolbar" aria-label="Product Filters">
+                    <div class="filter-group">
+                        <div class="field field-grow">
+                            <label for="searchInput">Search Products</label>
+                            <input type="search" id="searchInput" class="input" placeholder="Search by product name or description...">
+                        </div>
+                        <div class="field" style="min-width: 180px;">
+                            <label for="categoryFilter">Category</label>
+                            <select id="categoryFilter" class="select">
+                                <option value="">All Categories</option>
+                            </select>
+                        </div>
+                        <div class="field" style="min-width: 170px;">
+                            <label for="stockFilter">Stock Status</label>
+                            <select id="stockFilter" class="select">
+                                <option value="">All Stock</option>
+                                <option value="in_stock">In Stock (&gt; 0)</option>
+                                <option value="low_stock">Low Stock (&le; 10)</option>
+                                <option value="out_of_stock">Out of Stock (0)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="clearFiltersBtn">Clear Filters</button>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Product Inventory</h2>
+                            <p class="card-subtitle" id="productsCountLabel">Loading products...</p>
+                        </div>
+                    </div>
+                    <div id="productsTableContainer">
+                        <div class="loading-state">
+                            <div class="spinner"></div>
+                            <span>Loading products...</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Product Modal -->
+    <div class="modal-backdrop" id="productModalBackdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="productModalTitle">Add Product</h3>
+                <button type="button" class="modal-close" id="closeProductModal" aria-label="Close">&times;</button>
+            </div>
+            <form id="productForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="productId">
+                    <div id="productFormError"></div>
+
+                    <div class="form-grid">
+                        <div class="field form-full">
+                            <label for="productName">Product Name *</label>
+                            <input type="text" id="productName" class="input" required minlength="2" maxlength="100" placeholder="e.g., Super Kernel Basmati Rice">
+                        </div>
+
+                        <div class="field">
+                            <label for="productCategory">Category *</label>
+                            <select id="productCategory" class="select" required>
+                                <option value="">Select category...</option>
+                            </select>
+                        </div>
+
+                        <div class="field">
+                            <label for="productPrice">Price (PKR) *</label>
+                            <input type="number" id="productPrice" class="input" required min="0.01" step="0.01" placeholder="0.00">
+                        </div>
+
+                        <div class="field">
+                            <label for="productStock">Stock Quantity *</label>
+                            <input type="number" id="productStock" class="input" required min="0" step="1" placeholder="0">
+                        </div>
+
+                        <div class="field form-full">
+                            <label for="productDescription">Description</label>
+                            <textarea id="productDescription" class="textarea" maxlength="2000" placeholder="Pack weight, origin, or storage details..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelProductBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveProductBtn">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Product Details Modal -->
+    <div class="modal-backdrop" id="productDetailBackdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="productDetailTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="productDetailTitle">Product Details</h3>
+                <button type="button" class="modal-close" id="closeDetailModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="productDetailBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="closeDetailFooterBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/products.js"></script>
+</body>
+</html>

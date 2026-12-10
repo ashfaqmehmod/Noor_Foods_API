@@ -1,35 +1,29 @@
+from sqlalchemy.orm import Session, joinedload, selectinload
 
-from sqlalchemy.orm import Session, joinedload
-from models import Product, Category
+from models import Category, Order, OrderItem, Product
 
 
-# 1. Get all products with their categories
 def get_products_with_categories(db: Session):
-
-    products = (
+    """Return (Product, Category) tuples joined on category_id."""
+    return (
         db.query(Product, Category)
         .join(Category, Product.category_id == Category.id)
         .all()
     )
 
-    return products
 
-
-# 2. Get products by category name
 def get_products_by_category(db: Session, category_name: str):
-
-    products = (
+    """Return products belonging to the given category name."""
+    return (
         db.query(Product)
         .join(Category)
         .filter(Category.name == category_name)
         .all()
     )
 
-    return products
 
-
-# 3. Get products with eager-loaded categories
 def get_products_with_category_eagerly(db: Session):
+    """Return products with their category eagerly loaded via joinedload."""
     return (
         db.query(Product)
         .options(joinedload(Product.category))
@@ -37,10 +31,20 @@ def get_products_with_category_eagerly(db: Session):
     )
 
 
-    return products
 def get_products_with_selectinload(db: Session):
+    """Return products with their category loaded via selectinload."""
     return (
         db.query(Product)
         .options(selectinload(Product.category))
+        .all()
+    )
+
+
+def get_orders_with_items_and_products(db: Session):
+    """Return orders with eagerly loaded line items and products."""
+    return (
+        db.query(Order)
+        .options(selectinload(Order.items).joinedload(OrderItem.product))
+        .order_by(Order.created_at.desc())
         .all()
     )

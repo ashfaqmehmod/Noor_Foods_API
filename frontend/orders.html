@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders — Noor Foods Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="index.html" class="brand">
+                    <span class="brand-mark">NF</span>
+                    <span>
+                        <span class="brand-title">Noor Foods</span><br>
+                        <span class="brand-subtitle">Inventory &amp; Orders</span>
+                    </span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Management</div>
+                <a href="index.html" class="nav-link">
+                    <span class="nav-icon">&#9638;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-link">
+                    <span class="nav-icon">&#128230;</span>
+                    <span>Products</span>
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <span class="nav-icon">&#127991;</span>
+                    <span>Categories</span>
+                </a>
+                <a href="orders.html" class="nav-link active">
+                    <span class="nav-icon">&#128203;</span>
+                    <span>Orders</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>Noor Foods Operations</div>
+                <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">API Swagger Docs &rarr;</a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation">&#9776;</button>
+                    <div>
+                        <h1 class="page-heading">Orders</h1>
+                        <p class="page-subheading">Create, track, fulfill, and manage customer orders with automatic stock control</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <span class="api-status-pill" id="apiStatusPill">
+                        <span class="api-status-dot"></span>
+                        <span class="api-status-text" id="apiStatusText">Checking API...</span>
+                    </span>
+                    <button type="button" class="btn btn-primary" id="createOrderBtn">+ Create Order</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div id="ordersError"></div>
+
+                <section class="toolbar" aria-label="Order Filters">
+                    <div class="filter-group">
+                        <div class="field field-grow">
+                            <label for="searchOrderInput">Search Orders</label>
+                            <input type="search" id="searchOrderInput" class="input" placeholder="Search by order #, customer name, email, or phone...">
+                        </div>
+                        <div class="field" style="min-width: 155px;">
+                            <label for="statusFilter">Status</label>
+                            <select id="statusFilter" class="select">
+                                <option value="">All Statuses</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Processing">Processing</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="dateFromFilter">Date From</label>
+                            <input type="date" id="dateFromFilter" class="input">
+                        </div>
+                        <div class="field">
+                            <label for="dateToFilter">Date To</label>
+                            <input type="date" id="dateToFilter" class="input">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="clearOrderFiltersBtn">Clear Filters</button>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Order History</h2>
+                            <p class="card-subtitle" id="ordersCountLabel">Loading orders...</p>
+                        </div>
+                    </div>
+                    <div id="ordersTableContainer">
+                        <div class="loading-state">
+                            <div class="spinner"></div>
+                            <span>Loading orders...</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Create / Edit Order Modal -->
+    <div class="modal-backdrop" id="orderModalBackdrop">
+        <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="orderModalTitle">Create Order</h3>
+                <button type="button" class="modal-close" id="closeOrderModal" aria-label="Close">&times;</button>
+            </div>
+            <form id="orderForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="orderId">
+                    <div id="orderFormError"></div>
+
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="customerName">Customer Name *</label>
+                            <input type="text" id="customerName" class="input" required minlength="2" maxlength="120" placeholder="e.g., Ayesha Siddiqui">
+                        </div>
+                        <div class="field">
+                            <label for="customerEmail">Customer Email *</label>
+                            <input type="email" id="customerEmail" class="input" required placeholder="customer@example.com">
+                        </div>
+                        <div class="field">
+                            <label for="customerPhone">Customer Phone *</label>
+                            <input type="text" id="customerPhone" class="input" required minlength="5" maxlength="30" placeholder="+92 300 1234567">
+                        </div>
+                        <div class="field">
+                            <label for="orderStatus">Order Status</label>
+                            <select id="orderStatus" class="select">
+                                <option value="Pending">Pending</option>
+                                <option value="Processing">Processing</option>
+                                <option value="Shipped">Shipped</option>
+                                <option value="Delivered">Delivered</option>
+                                <option value="Cancelled">Cancelled</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="order-items-box">
+                        <div class="order-items-header">
+                            <strong>Order Items *</strong>
+                            <button type="button" class="btn btn-secondary btn-sm" id="addOrderItemRowBtn">+ Add Product</button>
+                        </div>
+                        <div id="orderItemsRows" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    </div>
+
+                    <div class="order-total-bar">
+                        <span>Calculated Order Total</span>
+                        <span id="orderGrandTotal">Rs. 0.00</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelOrderBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveOrderBtn">Confirm Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Order Details Modal -->
+    <div class="modal-backdrop" id="orderDetailBackdrop">
+        <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="orderDetailTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="orderDetailTitle">Order Details</h3>
+                <button type="button" class="modal-close" id="closeOrderDetailModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="orderDetailBody"></div>
+            <div class="modal-footer" id="orderDetailFooter">
+                <button type="button" class="btn btn-secondary" id="closeOrderDetailFooterBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/orders.js"></script>
+</body>
+</html>

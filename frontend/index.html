@@ -1,34 +1,203 @@
-
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Noor Foods</title>
-
-    <link rel="stylesheet" href="style.css">
+    <title>Dashboard — Noor Foods Admin</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
-
 <body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <nav>
-        <h2>Noor Foods</h2>
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="index.html" class="brand">
+                    <span class="brand-mark">NF</span>
+                    <span>
+                        <span class="brand-title">Noor Foods</span><br>
+                        <span class="brand-subtitle">Inventory &amp; Orders</span>
+                    </span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">&times;</button>
+            </div>
 
-        <a href="#">Home</a>
-        <a href="#">Products</a>
-        <a href="#">Orders</a>
-    </nav>
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Management</div>
+                <a href="index.html" class="nav-link active">
+                    <span class="nav-icon">&#9638;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-link">
+                    <span class="nav-icon">&#128230;</span>
+                    <span>Products</span>
+                </a>
+                <a href="categories.html" class="nav-link">
+                    <span class="nav-icon">&#127991;</span>
+                    <span>Categories</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="nav-icon">&#128203;</span>
+                    <span>Orders</span>
+                </a>
+            </nav>
 
-    <main>
-        <h1>Welcome to Noor Foods</h1>
-        <p>Your trusted food products store.</p>
+            <div class="sidebar-footer">
+                <div>Noor Foods Operations</div>
+                <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">API Swagger Docs &rarr;</a>
+            </div>
+        </aside>
 
-        <button>Explore Products</button>
-    </main>
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation">&#9776;</button>
+                    <div>
+                        <h1 class="page-heading">Dashboard</h1>
+                        <p class="page-subheading">Live overview of inventory, categories, and order fulfillment</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <span class="api-status-pill" id="apiStatusPill">
+                        <span class="api-status-dot"></span>
+                        <span class="api-status-text" id="apiStatusText">Checking API...</span>
+                    </span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="refreshDashboardBtn">Refresh</button>
+                </div>
+            </header>
 
-    <script src="script.js"></script>
+            <main class="page-content">
+                <div id="dashboardError"></div>
 
+                <!-- Quick Actions -->
+                <section class="card" aria-label="Quick Actions">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">Quick Actions</h2>
+                            <p class="card-subtitle">Jump directly to common store management workflows</p>
+                        </div>
+                        <div class="quick-actions">
+                            <a href="orders.html?action=new" class="btn btn-primary">+ Create Order</a>
+                            <a href="products.html?action=new" class="btn btn-accent">+ Add Product</a>
+                            <a href="categories.html?action=new" class="btn btn-secondary">+ Add Category</a>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KPI Cards -->
+                <section class="kpi-grid" aria-label="Key Metrics">
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Products</span>
+                            <span class="kpi-icon">&#128230;</span>
+                        </div>
+                        <div class="kpi-value" id="statTotalProducts">—</div>
+                        <div class="kpi-meta" id="statLowStockMeta">Loading inventory...</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Categories</span>
+                            <span class="kpi-icon accent">&#127991;</span>
+                        </div>
+                        <div class="kpi-value" id="statTotalCategories">—</div>
+                        <div class="kpi-meta">Active catalog groups</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Inventory Qty</span>
+                            <span class="kpi-icon info">&#128202;</span>
+                        </div>
+                        <div class="kpi-value" id="statTotalInventory">—</div>
+                        <div class="kpi-meta">Units across all products</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Total Orders</span>
+                            <span class="kpi-icon">&#128203;</span>
+                        </div>
+                        <div class="kpi-value" id="statTotalOrders">—</div>
+                        <div class="kpi-meta" id="statRevenueMeta">Revenue: —</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Pending Orders</span>
+                            <span class="kpi-icon warning">&#9203;</span>
+                        </div>
+                        <div class="kpi-value" id="statPendingOrders">—</div>
+                        <div class="kpi-meta" id="statInProgressMeta">Awaiting processing</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Delivered Orders</span>
+                            <span class="kpi-icon success">&#10004;</span>
+                        </div>
+                        <div class="kpi-value" id="statDeliveredOrders">—</div>
+                        <div class="kpi-meta" id="statCancelledMeta">Completed deliveries</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Low-Stock Alerts</span>
+                            <span class="kpi-icon warning">&#9888;</span>
+                        </div>
+                        <div class="kpi-value" id="statLowStockCount">—</div>
+                        <div class="kpi-meta" id="statThresholdMeta">Threshold: 10 units</div>
+                    </article>
+
+                    <article class="kpi-card">
+                        <div class="kpi-top">
+                            <span class="kpi-label">Active Revenue</span>
+                            <span class="kpi-icon success">&#128176;</span>
+                        </div>
+                        <div class="kpi-value" id="statTotalRevenue">—</div>
+                        <div class="kpi-meta">Excludes cancelled orders</div>
+                    </article>
+                </section>
+
+                <!-- Recent Orders & Low Stock Grid -->
+                <section class="dashboard-grid">
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Recent Orders</h2>
+                                <p class="card-subtitle">Latest customer orders from PostgreSQL</p>
+                            </div>
+                            <a href="orders.html" class="btn btn-secondary btn-sm">View All Orders</a>
+                        </div>
+                        <div id="recentOrdersContainer">
+                            <div class="loading-state">
+                                <div class="spinner"></div>
+                                <span>Loading recent orders...</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="card">
+                        <div class="card-header">
+                            <div>
+                                <h2 class="card-title">Low-Stock Products</h2>
+                                <p class="card-subtitle">Items needing restock soon</p>
+                            </div>
+                            <a href="products.html?stock=low_stock" class="btn btn-secondary btn-sm">Manage Stock</a>
+                        </div>
+                        <div id="lowStockContainer">
+                            <div class="loading-state">
+                                <div class="spinner"></div>
+                                <span>Checking stock levels...</span>
+                            </div>
+                        </div>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
 </body>
 </html>

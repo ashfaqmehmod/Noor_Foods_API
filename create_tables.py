@@ -1,6 +1,8 @@
-from database import engine, Base
-from models import Category, Product
+from database import Base, engine
+from models import Category, Order, OrderItem, Product
 
-Base.metadata.create_all(bind=engine)
+__all__ = ["Category", "Product", "Order", "OrderItem"]
 
-print("Tables created successfully!")
+if __name__ == "__main__":
+    Base.metadata.create_all(bind=engine)
+    print("Tables created successfully!")

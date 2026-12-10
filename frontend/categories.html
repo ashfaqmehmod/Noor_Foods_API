@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories — Noor Foods Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-header">
+                <a href="index.html" class="brand">
+                    <span class="brand-mark">NF</span>
+                    <span>
+                        <span class="brand-title">Noor Foods</span><br>
+                        <span class="brand-subtitle">Inventory &amp; Orders</span>
+                    </span>
+                </a>
+                <button type="button" class="sidebar-close" id="sidebarClose" aria-label="Close navigation">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section-label">Management</div>
+                <a href="index.html" class="nav-link">
+                    <span class="nav-icon">&#9638;</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="products.html" class="nav-link">
+                    <span class="nav-icon">&#128230;</span>
+                    <span>Products</span>
+                </a>
+                <a href="categories.html" class="nav-link active">
+                    <span class="nav-icon">&#127991;</span>
+                    <span>Categories</span>
+                </a>
+                <a href="orders.html" class="nav-link">
+                    <span class="nav-icon">&#128203;</span>
+                    <span>Orders</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div>Noor Foods Operations</div>
+                <a href="http://127.0.0.1:8000/docs" target="_blank" rel="noopener">API Swagger Docs &rarr;</a>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" class="menu-toggle" id="menuToggle" aria-label="Open navigation">&#9776;</button>
+                    <div>
+                        <h1 class="page-heading">Categories</h1>
+                        <p class="page-subheading">Organize products into structured food categories</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <span class="api-status-pill" id="apiStatusPill">
+                        <span class="api-status-dot"></span>
+                        <span class="api-status-text" id="apiStatusText">Checking API...</span>
+                    </span>
+                    <button type="button" class="btn btn-primary" id="addCategoryBtn">+ Add Category</button>
+                </div>
+            </header>
+
+            <main class="page-content">
+                <div id="categoriesError"></div>
+
+                <section class="toolbar" aria-label="Category Search">
+                    <div class="filter-group">
+                        <div class="field field-grow">
+                            <label for="searchCategoryInput">Search Categories</label>
+                            <input type="search" id="searchCategoryInput" class="input" placeholder="Search by category name or description...">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" id="clearCategorySearchBtn">Clear</button>
+                </section>
+
+                <section class="card">
+                    <div class="card-header">
+                        <div>
+                            <h2 class="card-title">All Categories</h2>
+                            <p class="card-subtitle" id="categoriesCountLabel">Loading categories...</p>
+                        </div>
+                    </div>
+                    <div class="card-body" id="categoriesContainer">
+                        <div class="loading-state">
+                            <div class="spinner"></div>
+                            <span>Loading categories...</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add / Edit Category Modal -->
+    <div class="modal-backdrop" id="categoryModalBackdrop">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="categoryModalTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="categoryModalTitle">Add Category</h3>
+                <button type="button" class="modal-close" id="closeCategoryModal" aria-label="Close">&times;</button>
+            </div>
+            <form id="categoryForm" novalidate>
+                <div class="modal-body">
+                    <input type="hidden" id="categoryId">
+                    <div id="categoryFormError"></div>
+
+                    <div class="field">
+                        <label for="categoryName">Category Name *</label>
+                        <input type="text" id="categoryName" class="input" required minlength="2" maxlength="100" placeholder="e.g., Spices & Masalas">
+                    </div>
+
+                    <div class="field">
+                        <label for="categoryDescription">Description</label>
+                        <textarea id="categoryDescription" class="textarea" maxlength="1000" placeholder="Brief description of products in this category..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" id="cancelCategoryBtn">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="saveCategoryBtn">Save Category</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Category Products Modal -->
+    <div class="modal-backdrop" id="categoryProductsBackdrop">
+        <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="categoryProductsTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="categoryProductsTitle">Category Products</h3>
+                <button type="button" class="modal-close" id="closeCategoryProductsModal" aria-label="Close">&times;</button>
+            </div>
+            <div class="modal-body" id="categoryProductsBody"></div>
+            <div class="modal-footer">
+                <a href="products.html?action=new" class="btn btn-primary">+ Add Product</a>
+                <button type="button" class="btn btn-secondary" id="closeCategoryProductsFooterBtn">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script src="js/categories.js"></script>
+</body>
+</html>
